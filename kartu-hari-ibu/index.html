@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Ibu ku Tersayang 💐</title>
+
+    <!-- Tailwind CSS untuk tata letak mobile-first & responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display (Elegan) & Plus Jakarta Sans (Nyaman dibaca di HP) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFDF8',
+                        blush: '#FFE4E8',
+                        rosewarm: '#D63864',
+                        rosemuted: '#B0254D',
+                        gold: '#C99B3B',
+                        goldlight: '#F6E6BA',
+                        ink: '#3A322E',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Optimasi Mobile-First & Sentuhan Layar HP */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+            background: linear-gradient(155deg, #FFFDF8 0%, #FFF2F4 52%, #FDF3E1 100%);
+            color: #3A322E;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, [role="button"] {
+            touch-action: manipulation;
+            min-height: 44px;
+        }
+
+        /* Kanvas partikel & confetti (GPU-friendly) */
+        #bg-particles, #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #bg-particles { z-index: 0; }
+        #confetti-canvas { z-index: 50; }
+
+        /* =========================================
+           ANIMASI AMPLOP INTERAKTIF (PEMBUKA)
+           ========================================= */
+        .envelope-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+            will-change: transform;
+        }
+        .envelope-wrapper:active {
+            transform: scale(0.97);
+        }
+        .envelope {
+            position: relative;
+            width: 264px;
+            height: 176px;
+            background: #E85A7F;
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 18px 34px -10px rgba(214, 56, 100, 0.28);
+            border: 1px solid rgba(201, 155, 59, 0.35);
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 131px solid transparent;
+            border-right: 131px solid transparent;
+            border-top: 98px solid #D63864;
+            transform-origin: top;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+            z-index: 4;
+            will-change: transform;
+        }
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 131px solid #F694AE;
+            border-right: 131px solid #F694AE;
+            border-bottom: 90px solid #E85A7F;
+            border-top: 86px solid transparent;
+            border-radius: 0 0 18px 18px;
+            z-index: 3;
+        }
+        .envelope-letter {
+            position: absolute;
+            bottom: 10px;
+            left: 14px;
+            width: 234px;
+            height: 146px;
+            background: #FFFDF8;
+            border: 1px solid #F6E6BA;
+            border-radius: 12px;
+            z-index: 2;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.22s;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            text-align: center;
+            will-change: transform;
+        }
+        .envelope-seal {
+            position: absolute;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, #FFFDF8 0%, #F6E6BA 100%);
+            border: 2px solid #C99B3B;
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(176, 37, 77, 0.25);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            animation: pulseSoft 2s infinite;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .envelope-wrapper.open .envelope-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.4);
+        }
+        .envelope-wrapper.open .envelope-letter {
+            transform: translate3d(0, -82px, 0);
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.09); }
+        }
+
+        /* =========================================
+           KARTU FLIP INTERAKTIF (TAP-FRIENDLY)
+           ========================================= */
+        .flip-card {
+            perspective: 1000px;
+            height: 196px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* =========================================
+           STEMPEL KUPON "TERKLAIM ✓"
+           ========================================= */
+        .stamp-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            border: 2px solid #059669;
+            color: #047857;
+            background: rgba(236, 253, 245, 0.95);
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            transform: rotate(-3deg);
+            animation: stampPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes stampPop {
+            0% { opacity: 0; transform: scale(1.5) rotate(-10deg); }
+            100% { opacity: 1; transform: scale(1) rotate(-3deg); }
+        }
+
+        /* Animasi masuk halus (GPU-accelerated) */
+        .fade-up {
+            animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translate3d(0, 20px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        /* Garis emas elegan */
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #C99B3B, transparent);
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Kanvas partikel kelopak/hati lembut & confetti -->
+    <canvas id="bg-particles"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- =========================================================
+         HALAMAN 1: LAYAR PEMBUKA (AMPLOP INTERAKTIF)
+         ========================================================= -->
+    <section id="opening-screen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 py-10 text-center transition-opacity duration-500">
+        <div class="w-full max-w-sm flex flex-col items-center">
+            <!-- Badge kecil -->
+            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/90 border border-gold/40 text-gold text-xs sm:text-sm font-semibold shadow-sm mb-4">
+                Edisi Telat Sehari 💌
+            </span>
+
+            <!-- Judul Pembuka -->
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight mb-2.5">
+                Untuk <span class="js-panggilan-ibu text-rosewarm">Ibu ku</span> Tersayang
+            </h1>
+
+            <p class="text-sm sm:text-base text-stone-600 leading-relaxed mb-9 max-w-xs">
+                Maaf ya <span class="js-panggilan-ibu">Maa</span>, telat sehari ngucapinnya... tapi halaman ini dibuat khusus pakai hati ❤️
+            </p>
+
+            <!-- Amplop Interaktif -->
+            <div id="envelope-btn" class="envelope-wrapper mb-8" role="button" tabindex="0" aria-label="Buka amplop ucapan Hari Ibu">
+                <div class="envelope">
+                    <div class="envelope-flap"></div>
+                    <div class="envelope-letter">
+                        <span class="text-2xl mb-1">💐</span>
+                        <p class="font-serif text-sm font-bold text-rosewarm">Selamat Hari Ibu</p>
+                        <p class="text-xs text-stone-500 mt-1">Membuka pesan...</p>
+                    </div>
+                    <div class="envelope-pocket"></div>
+                    <div class="envelope-seal">
+                        <span class="text-lg">❤️</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol CTA ramah sentuhan HP -->
+            <button id="open-cta-btn" class="w-full max-w-[260px] px-6 py-3.5 rounded-full bg-gradient-to-r from-rosewarm to-pink-600 hover:from-rosemuted hover:to-pink-700 active:scale-95 text-white font-semibold text-base shadow-lg shadow-rose-300/60 border border-gold/30 transition-all flex items-center justify-center gap-2">
+                <span>Ketuk untuk Buka Surat</span>
+                <span>✨</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         HALAMAN 2: KARTU UCAPAN UTAMA (MOBILE-FIRST)
+         ========================================================= -->
+    <main id="main-card" class="hidden relative z-10 w-full max-w-xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+
+        <!-- 1. SURAT SINGKAT & SENTUHAN IT MANIS -->
+        <article class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-9 shadow-xl shadow-rose-100/70 border border-gold/30 fade-up">
+            <div class="flex justify-center mb-3">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-50 border border-gold/40 text-amber-900 text-xs font-semibold">
+                    ✨ Edisi Telat Sehari • 22 Desember
+                </span>
+            </div>
+
+            <header class="text-center mb-6">
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-rosewarm leading-tight mb-2">
+                    Selamat Hari Ibu 💐
+                </h1>
+                <p class="text-xs sm:text-sm text-stone-500 font-medium">
+                    Untuk sosok paling hebat & hangat di hidupku
+                </p>
+            </header>
+
+            <div class="gold-divider mb-6"></div>
+
+            <!-- Isi Surat (Dapat diubah dari const CONFIG di script) -->
+            <div id="letter-content" class="space-y-4 text-[15px] sm:text-base text-stone-700 leading-relaxed">
+                <!-- Diisi otomatis oleh JavaScript dari CONFIG -->
+            </div>
+
+            <div class="pt-5 mt-5 border-t border-rose-100 text-right">
+                <p class="text-stone-500 text-xs sm:text-sm">Dengan penuh sayang,</p>
+                <p class="font-serif text-xl font-bold text-rosewarm mt-0.5 js-nama-pengirim">Fauzi Fahrurrahman ❤️</p>
+            </div>
+        </article>
+
+        <!-- 2. 3 KARTU FLIP INTERAKTIF (TAP UNTUK BALIK) -->
+        <section class="fade-up" style="animation-delay: 0.12s;">
+            <div class="text-center mb-5">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink mb-1.5">
+                    3 Pesan Kecil untuk <span class="js-panggilan-ibu">Ibu</span>
+                </h2>
+                <p class="text-sm text-stone-600">
+                    Coba ketuk kartunya satu per satu ya 👇
+                </p>
+            </div>
+
+            <!-- 1 kolom di HP (320-480px), 3 kolom di layar lebih besar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Kartu 1 -->
+                <div class="flip-card" onclick="toggleFlip(this)" role="button" tabindex="0" aria-label="Kartu pesan pertama">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-to-br from-rose-50 to-pink-100/90 border border-gold/35 shadow-md">
+                            <span class="text-4xl mb-2.5">🤲</span>
+                            <h3 class="font-serif text-lg font-bold text-rosewarm">Kartu #1</h3>
+                            <span class="mt-2 px-3 py-1 rounded-full bg-white/80 text-xs text-stone-600 font-medium">Ketuk untuk balik</span>
+                        </div>
+                        <div class="flip-card-back bg-white border-2 border-gold/50 shadow-lg">
+                            <h3 class="font-serif text-base font-bold text-rosewarm mb-2">Doa Ibu = Pelindung Terbaik</h3>
+                            <p class="text-sm text-stone-700 leading-snug">
+                                Semua kelancaran kuliah & langkahku hari ini pasti karena doa Ibu yang nggak pernah putus menjaga dari jauh.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu 2 -->
+                <div class="flip-card" onclick="toggleFlip(this)" role="button" tabindex="0" aria-label="Kartu pesan kedua">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-to-br from-amber-50 to-orange-100/80 border border-gold/35 shadow-md">
+                            <span class="text-4xl mb-2.5">💛</span>
+                            <h3 class="font-serif text-lg font-bold text-amber-800">Kartu #2</h3>
+                            <span class="mt-2 px-3 py-1 rounded-full bg-white/80 text-xs text-stone-600 font-medium">Ketuk untuk balik</span>
+                        </div>
+                        <div class="flip-card-back bg-white border-2 border-gold/50 shadow-lg">
+                            <h3 class="font-serif text-base font-bold text-amber-800 mb-2">Sabar Tanpa Batas</h3>
+                            <p class="text-sm text-stone-700 leading-snug">
+                                Terima kasih selalu sabar menghadapi aku yang kadang sibuk sendiri atau lupa kasih kabar. Ibu memang luar biasa.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu 3 -->
+                <div class="flip-card" onclick="toggleFlip(this)" role="button" tabindex="0" aria-label="Kartu pesan ketiga">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-to-br from-pink-50 to-rose-100/90 border border-gold/35 shadow-md">
+                            <span class="text-4xl mb-2.5">⚡</span>
+                            <h3 class="font-serif text-lg font-bold text-rosewarm">Kartu #3</h3>
+                            <span class="mt-2 px-3 py-1 rounded-full bg-white/80 text-xs text-stone-600 font-medium">Ketuk untuk balik</span>
+                        </div>
+                        <div class="flip-card-back bg-white border-2 border-gold/50 shadow-lg">
+                            <h3 class="font-serif text-base font-bold text-rosewarm mb-2">Telat Sehari, Sayangnya Real-Time</h3>
+                            <p class="text-sm text-stone-700 leading-snug">
+                                Ucapan Hari Ibunya memang telat 24 jam, tapi rasa sayang dan terima kasihku ke Ibu selalu aktif setiap detik!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. KUPON SPESIAL UNTUK IBU (TANPA TRAKTIR MAKAN) -->
+        <section class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-8 shadow-xl shadow-rose-100/70 border border-gold/30 fade-up" style="animation-delay: 0.2s;">
+            <div class="text-center mb-6">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-50 border border-gold/40 text-gold text-xs font-bold tracking-wider uppercase mb-2">
+                    Hadiah Digital
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink mb-1.5">
+                    Kupon Spesial buat <span class="js-panggilan-ibu">Mama</span> 🎟️
+                </h2>
+                <p class="text-sm text-stone-600">
+                    Sebagai tanda permintaan maaf, Ibu bebas klaim semua kupon di bawah ini ya!
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Kupon 1 -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-rose-50/90 to-amber-50/60 border border-rose-200/80 flex flex-col gap-3.5">
+                    <div class="flex items-start gap-3.5">
+                        <div class="text-3xl bg-white p-2.5 rounded-xl shadow-sm border border-gold/25 flex-shrink-0">💆‍♀️</div>
+                        <div>
+                            <h3 class="font-bold text-base text-ink leading-snug">Pijat Bahu &amp; Punggung 30 Menit</h3>
+                            <p class="text-sm text-stone-600 mt-1 leading-relaxed">
+                                Bebas request kapan saja saat Ibu lelah. Dijamin pijat dengan tulus tanpa mengeluh!
+                            </p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-dashed border-rose-300/80 flex justify-end">
+                        <button onclick="claimCoupon(this, 'Pijat Bahu & Punggung 30 Menit')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rosewarm hover:bg-rosemuted active:scale-95 text-white font-semibold text-sm shadow-md transition-all">
+                            Klaim Kupon Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kupon 2 -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50/80 to-rose-50/70 border border-gold/35 flex flex-col gap-3.5">
+                    <div class="flex items-start gap-3.5">
+                        <div class="text-3xl bg-white p-2.5 rounded-xl shadow-sm border border-gold/25 flex-shrink-0">🧹</div>
+                        <div>
+                            <h3 class="font-bold text-base text-ink leading-snug">Bebas Tugas Rumah Seharian</h3>
+                            <p class="text-sm text-stone-600 mt-1 leading-relaxed">
+                                Beres-beres, nyapu, atau cuci piring tanpa protes. Ibu cukup duduk santai dan istirahat!
+                            </p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-dashed border-gold/50 flex justify-end">
+                        <button onclick="claimCoupon(this, 'Bebas Tugas Rumah Seharian')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rosewarm hover:bg-rosemuted active:scale-95 text-white font-semibold text-sm shadow-md transition-all">
+                            Klaim Kupon Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kupon 3 -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-pink-50/85 to-amber-50/60 border border-pink-200/80 flex flex-col gap-3.5">
+                    <div class="flex items-start gap-3.5">
+                        <div class="text-3xl bg-white p-2.5 rounded-xl shadow-sm border border-gold/25 flex-shrink-0">📱</div>
+                        <div>
+                            <h3 class="font-bold text-base text-ink leading-snug">Jasa IT Pribadi 24/7</h3>
+                            <p class="text-sm text-stone-600 mt-1 leading-relaxed">
+                                Benerin HP, bersihin memori penuh, atau bantu urusan aplikasi dengan sabar (tanpa bilang "tadi kan udah diajarin").
+                            </p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-dashed border-rose-300/80 flex justify-end">
+                        <button onclick="claimCoupon(this, 'Jasa IT Pribadi 24/7')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rosewarm hover:bg-rosemuted active:scale-95 text-white font-semibold text-sm shadow-md transition-all">
+                            Klaim Kupon Ini
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. PERTANYAAN PENUTUP INTERAKTIF -->
+        <section class="bg-gradient-to-br from-rosewarm via-pink-600 to-rose-700 rounded-3xl p-6 sm:p-9 text-center text-white shadow-xl shadow-rose-200 border border-gold/40 fade-up" style="animation-delay: 0.28s;">
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold mb-2.5 leading-snug">
+                <span class="js-panggilan-ibu">Mama</span> maafin ya, telat sehari ngucapinnya? 🥺
+            </h2>
+            <p class="text-rose-100 text-sm sm:text-base mb-6 max-w-sm mx-auto">
+                Janji tahun depan pasang pengingat 3 kali biar nggak kelewatan lagi!🥺
+            </p>
+
+            <!-- Area tombol dengan batas aman agar tombol iseng tidak pernah keluar layar HP -->
+            <div id="forgive-arena" class="relative w-full min-h-[140px] sm:min-h-[110px] flex flex-col sm:flex-row items-center justify-center gap-3.5 p-2 rounded-2xl">
+                <button id="btn-forgive-yes" onclick="handleForgiveYes()" class="z-10 w-full sm:w-auto px-7 py-3.5 rounded-full bg-white text-rosewarm hover:bg-rose-50 active:scale-95 font-bold text-base shadow-lg transition-all">
+                    Iya, <span class="js-panggilan-ibu">Mama</span> Maafin ❤️
+                </button>
+
+                <button id="btn-forgive-no" class="z-20 px-6 py-3.5 rounded-full bg-rose-900/50 hover:bg-rose-900/70 text-white border border-rose-200/50 font-medium text-sm sm:text-base transition-transform duration-200 will-change-transform">
+                    Hmm, pikir-pikir dulu
+                </button>
+            </div>
+
+            <!-- Pesan Selebrasi & Ringkasan Kupon -->
+            <div id="forgive-success" class="hidden mt-4 bg-white/15 backdrop-blur-md border border-goldlight/40 rounded-2xl p-5 text-left sm:text-center">
+                <div class="text-center">
+                    <p class="text-3xl mb-2">🤗🎉❤️</p>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold mb-1.5">
+                        Peluk Hangat dari Jauh buat <span class="js-panggilan-ibu">Mama</span>!
+                    </h3>
+                    <p class="text-rose-50 text-sm sm:text-base leading-relaxed">
+                        Makasih banyak ya <span class="js-panggilan-ibu">Maa</span> sudah maafin. Sehat-sehat terus, semoga selalu bahagia dan dalam lindungan Tuhan. Sayang Mama banyak-banyak!
+                    </p>
+                </div>
+
+                <!-- Ringkasan Kupon yang Diklaim -->
+                <div id="claimed-summary-box" class="mt-5 pt-4 border-t border-white/25 text-left">
+                    <p class="text-xs font-bold uppercase tracking-wider text-goldlight mb-2">
+                        🎟️ Ringkasan Kupon yang Ibu Klaim:
+                    </p>
+                    <ul id="claimed-list" class="space-y-1.5 text-sm text-white">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </ul>
+                    <p class="text-xs text-rose-100 mt-3 italic">
+                        *Screenshot halaman ini lalu kirim ke WhatsApp Fauzi ya ma biar langsung aku laksanakan! 💌
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. FOOTER KHAS MAHASISWA IT -->
+        <footer class="text-center pt-2 pb-8 text-stone-500 text-xs sm:text-sm">
+            <p class="font-medium">
+                Dibuat dengan ❤️, doa, dan sedikit begadang
+            </p>
+            <p class="text-xs text-stone-400 mt-1 font-mono">
+                &lt;status: sayang_ibu = true; /&gt;
+            </p>
+        </footer>
+    </main>
+
+    <!-- =========================================================
+         JAVASCRIPT: KONFIGURASI, INTERAKSI, PARTIKEL & CONFETTI
+         ========================================================= -->
+    <script>
+        /* =========================================================
+           PENGATURAN KUSTOMISASI (UBAH SESUAI KEBUTUHANMU DI SINI)
+           ========================================================= */
+        const CONFIG = {
+            // Ganti panggilan untuk Ibu (Contoh: "Ibu", "Mama", "Bunda", "Umi")
+            panggilanIbu: "Mama",
+
+            // Ganti dengan namamu sendiri (Contoh: "Rizky", "Putri", "Anakmu")
+            namaPengirim: "Fauzi Fahrurrahman ❤️",
+
+            // Ubah isi surat singkat di bawah ini (setiap item adalah 1 paragraf)
+            isiSurat: [
+                "Halo ibu tersayang,",
+                "Maaf banget ya Ma, kemarin tanggal 22 Desember Fauzi telat sehari ngucapin Selamat Hari Ibu. Kemarin sempat sibuk di depan layar laptop sampai lupa waktu, tapi percayalah nggak ada satu hari pun Fauzi lupa betapa berharganya ibu.",
+                "Kalau di dunia IT ada istilah sistem yang selalu aktif 24 jam tanpa pernah error, menurut Fauzi itu adalah kasih sayang dan doa ibu buat Fauzi. Terima kasih sudah selalu jadi tempat pulang paling hangat.",
+                "Sehat-sehat terus ya Ma, panjang umur, dan selalu bahagia 🤗."
+            ]
+        };
+
+        // Menyimpan daftar kupon yang sudah diklaim Ibu
+        const claimedCoupons = new Set();
+
+        /* =========================================================
+           TERAPKAN KUSTOMISASI DARI CONFIG
+           ========================================================= */
+        function applyCustomization() {
+            document.querySelectorAll('.js-panggilan-ibu').forEach(el => {
+                el.textContent = CONFIG.panggilanIbu;
+            });
+            document.querySelectorAll('.js-nama-pengirim').forEach(el => {
+                el.textContent = CONFIG.namaPengirim;
+            });
+
+            // Render paragraf surat
+            const letterContainer = document.getElementById('letter-content');
+            letterContainer.innerHTML = '';
+            CONFIG.isiSurat.forEach((paragraf, index) => {
+                const p = document.createElement('p');
+                p.textContent = paragraf.replace(/\{ibu\}/g, CONFIG.panggilanIbu);
+                if (index === 0) {
+                    p.className = 'font-semibold text-ink';
+                }
+                letterContainer.appendChild(p);
+            });
+        }
+
+        /* =========================================================
+           1. INTERAKSI LAYAR PEMBUKA (AMPLOP)
+           ========================================================= */
+        const openingScreen = document.getElementById('opening-screen');
+        const mainCard = document.getElementById('main-card');
+        const envelopeBtn = document.getElementById('envelope-btn');
+        const openCtaBtn = document.getElementById('open-cta-btn');
+        let isEnvelopeOpened = false;
+
+        function openEnvelope() {
+            if (isEnvelopeOpened) return;
+            isEnvelopeOpened = true;
+
+            envelopeBtn.classList.add('open');
+            openCtaBtn.textContent = "Membuka surat... 💌";
+            openCtaBtn.disabled = true;
+
+            setTimeout(() => {
+                openingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    openingScreen.classList.add('hidden');
+                    mainCard.classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    launchConfetti(85);
+                }, 480);
+            }, 850);
+        }
+
+        envelopeBtn.addEventListener('click', openEnvelope);
+        openCtaBtn.addEventListener('click', openEnvelope);
+        envelopeBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelope();
+            }
+        });
+
+        /* =========================================================
+           2. INTERAKSI KARTU FLIP (TAP-FRIENDLY)
+           ========================================================= */
+        function toggleFlip(cardElement) {
+            cardElement.classList.toggle('flipped');
+        }
+
+        /* =========================================================
+           3. INTERAKSI KLAIM KUPON & STEMPEL "TERKLAIM ✓"
+           ========================================================= */
+        function claimCoupon(btn, couponTitle) {
+            if (btn.dataset.claimed === 'true') return;
+            btn.dataset.claimed = 'true';
+            claimedCoupons.add(couponTitle);
+
+            // Ganti tombol menjadi stempel "TERKLAIM ✓"
+            const stamp = document.createElement('span');
+            stamp.className = 'stamp-badge px-4 py-2 rounded-xl text-xs sm:text-sm uppercase';
+            stamp.innerHTML = '<span>TERKLAIM</span> <span>✓</span>';
+
+            btn.replaceWith(stamp);
+
+            // Confetti ringan saat kupon diklaim
+            launchConfetti(40);
+
+            // Jika pesan penutup sudah terbuka, perbarui ringkasan kupon secara langsung
+            renderClaimedSummary();
+        }
+
+        function renderClaimedSummary() {
+            const listEl = document.getElementById('claimed-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+
+            if (claimedCoupons.size === 0) {
+                const li = document.createElement('li');
+                li.className = 'text-rose-100 italic';
+                li.textContent = 'Belum ada kupon yang diklaim — Ibu masih bisa geser ke atas untuk klaim semuanya ya! 😊';
+                listEl.appendChild(li);
+                return;
+            }
+
+            claimedCoupons.forEach(title => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center gap-2 font-medium';
+                li.innerHTML = `<span class="text-goldlight">✓</span> <span>${title}</span>`;
+                listEl.appendChild(li);
+            });
+        }
+
+        /* =========================================================
+           4. INTERAKSI PERTANYAAN PENUTUP & TOMBOL ISENG AMAN DI HP
+           ========================================================= */
+        const btnNo = document.getElementById('btn-forgive-no');
+        const arena = document.getElementById('forgive-arena');
+        const playfulTexts = [
+            "Plisss,Klik yang putih aja ya ma🙏",
+            "Masa nggak dimaafin Ma? 😢",
+            "Klik yang putih aja ya ma❤️"
+        ];
+        let noDodgeCount = 0;
+
+        function dodgeNoButton(e) {
+            if (e && e.type === 'touchstart') {
+                e.preventDefault(); // Langsung menghindar saat jari menyentuh di HP
+            }
+
+            // Ubah teks jadi lucu
+            btnNo.textContent = playfulTexts[noDodgeCount % playfulTexts.length];
+            noDodgeCount++;
+
+            // Hitung batas aman di dalam kontainer arena agar tidak pernah keluar layar HP
+            const arenaRect = arena.getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+
+            const maxOffsetX = Math.max(12, (arenaRect.width - btnRect.width) / 2 - 8);
+            const maxOffsetY = Math.max(10, (arenaRect.height - btnRect.height) / 2 - 6);
+
+            // Hasilkan perpindahan acak yang dijaga ketat dalam batas arena
+            const randomX = (Math.random() * 2 - 1) * maxOffsetX;
+            const randomY = (Math.random() * 2 - 1) * maxOffsetY;
+
+            btnNo.style.transform = `translate3d(${randomX.toFixed(1)}px, ${randomY.toFixed(1)}px, 0)`;
+        }
+
+        btnNo.addEventListener('mouseover', dodgeNoButton);
+        btnNo.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        btnNo.addEventListener('click', dodgeNoButton);
+
+        function handleForgiveYes() {
+            const successBox = document.getElementById('forgive-success');
+            arena.classList.add('hidden');
+            successBox.classList.remove('hidden');
+
+            renderClaimedSummary();
+
+            // Selebrasi confetti penuh!
+            launchConfetti(140);
+            setTimeout(() => launchConfetti(90), 380);
+        }
+
+        /* =========================================================
+           5. PARTIKEL KELOPAK BUNGA & HATI MELAYANG (RINGAN)
+           ========================================================= */
+        const bgCanvas = document.getElementById('bg-particles');
+        const bgCtx = bgCanvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+
+        let bgParticles = [];
+        const bgSymbols = ['🌸', '❤️', '✨', '🌷'];
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function initBgParticles() {
+            bgParticles = [];
+            const count = window.innerWidth < 480 ? 12 : 20;
+            for (let i = 0; i < count; i++) {
+                bgParticles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    size: 12 + Math.random() * 10,
+                    speedY: 0.28 + Math.random() * 0.45,
+                    speedX: (Math.random() - 0.5) * 0.35,
+                    opacity: 0.22 + Math.random() * 0.3,
+                    symbol: bgSymbols[Math.floor(Math.random() * bgSymbols.length)]
+                });
+            }
+        }
+
+        function animateBgParticles() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            bgParticles.forEach(p => {
+                p.y -= p.speedY;
+                p.x += p.speedX;
+
+                if (p.y < -25) {
+                    p.y = bgCanvas.height + 20;
+                    p.x = Math.random() * bgCanvas.width;
+                }
+                if (p.x < -25) p.x = bgCanvas.width + 20;
+                if (p.x > bgCanvas.width + 25) p.x = -20;
+
+                bgCtx.globalAlpha = p.opacity;
+                bgCtx.font = `${p.size}px serif`;
+                bgCtx.fillText(p.symbol, p.x, p.y);
+            });
+            bgCtx.globalAlpha = 1;
+            requestAnimationFrame(animateBgParticles);
+        }
+
+        /* =========================================================
+           6. MESIN CONFETTI RINGAN (TANPA LIBRARY EKSTERNAL)
+           ========================================================= */
+        let confettiPieces = [];
+        const confettiColors = ['#D63864', '#F43F5E', '#C99B3B', '#FBBF24', '#F694AE', '#FFFDF8'];
+
+        function launchConfetti(amount = 80) {
+            for (let i = 0; i < amount; i++) {
+                confettiPieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 90,
+                    w: 6 + Math.random() * 5,
+                    h: 6 + Math.random() * 9,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    speedY: 2.5 + Math.random() * 3.2,
+                    speedX: (Math.random() - 0.5) * 2.8,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 8,
+                    opacity: 1
+                });
+            }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            for (let i = confettiPieces.length - 1; i >= 0; i--) {
+                const c = confettiPieces[i];
+                c.y += c.speedY;
+                c.x += c.speedX;
+                c.rotation += c.rotSpeed;
+
+                if (c.y > confettiCanvas.height * 0.78) {
+                    c.opacity -= 0.025;
+                }
+
+                if (c.opacity <= 0 || c.y > confettiCanvas.height + 20) {
+                    confettiPieces.splice(i, 1);
+                    continue;
+                }
+
+                confettiCtx.save();
+                confettiCtx.globalAlpha = Math.max(0, c.opacity);
+                confettiCtx.translate(c.x, c.y);
+                confettiCtx.rotate((c.rotation * Math.PI) / 180);
+                confettiCtx.fillStyle = c.color;
+                confettiCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+                confettiCtx.restore();
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            applyCustomization();
+            resizeCanvases();
+            initBgParticles();
+            animateBgParticles();
+            animateConfetti();
+        };
+
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initBgParticles();
+        });
+    </script>
+</body>
+</html>
